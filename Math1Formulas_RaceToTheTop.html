@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NC Math 1 EOC: Ultimate Mastery Race</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #050507;
+            color: #f3f4f6;
+            font-family: 'Urbanist', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: radial-gradient(#161622 15%, transparent 20%);
+            background-size: 20px 20px;
+        }
+
+        .game-container {
+            width: 1250px;
+            height: 720px;
+            background: linear-gradient(180deg, #0d0d14 0%, #050508 100%);
+            border: 2px solid #27273a;
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(168, 85, 247, 0.15);
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            padding: 25px;
+            gap: 25px;
+        }
+
+        /* INITIAL SETUP SCREEN OVERLAY */
+        #setup-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #09090d; z-index: 10; display: flex;
+            flex-direction: column; justify-content: center; align-items: center; gap: 20px;
+            border-radius: 18px;
+        }
+        #setup-overlay h2 { font-family: 'Syncopate', sans-serif; color: #a855f7; font-size: 28px; }
+        .setup-input {
+            background: #14141f; border: 2px solid #3f3f56; color: #fff;
+            padding: 15px 25px; font-size: 18px; border-radius: 8px; width: 350px; text-align: center;
+            font-family: 'Urbanist', sans-serif; outline: none;
+        }
+        .setup-input:focus { border-color: #a855f7; }
+
+        .style-select { display: flex; gap: 10px; margin: 10px 0; }
+        .style-opt {
+            padding: 10px 15px; border-radius: 6px; font-family: 'Syncopate', sans-serif;
+            font-size: 10px; cursor: pointer; border: 2px solid #27273a; background: #14141f; color: #a1a1aa;
+        }
+        .style-opt.selected { border-color: #a855f7; color: #fff; background: #a855f7; }
+
+        /* LEFT COLUMN: REQUISITION TRACKER */
+        .progress-panel {
+            background: rgba(10, 10, 15, 0.9);
+            border: 2px solid #1f1f2e;
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .panel-title {
+            font-family: 'Syncopate', sans-serif; font-size: 11px; color: #a855f7;
+            margin-bottom: 12px; text-align: center; letter-spacing: 1px;
+            border-bottom: 1px solid #27273a; padding-bottom: 8px;
+        }
+        .formula-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 5px 4px; border-bottom: 1px solid #14141f; font-size: 12px;
+        }
+        .formula-name { color: #e4e4e7; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;}
+        .check-boxes { display: flex; gap: 4px; }
+        .check-box {
+            width: 14px; height: 14px; border: 1px solid #3f3f46; border-radius: 3px;
+            background: #09090b; transition: all 0.3s;
+        }
+        .check-box.done {
+            background: #a855f7; border-color: #c084fc; box-shadow: 0 0 6px rgba(168, 85, 247, 0.6);
+        }
+
+        /* RIGHT PANEL SYSTEM DISPLAY */
+        .main-deck { display: flex; flex-direction: column; justify-content: space-between; }
+        .deck-header { text-align: center; border-bottom: 2px solid #1f1f2e; padding-bottom: 12px; }
+        .deck-header h1 { font-family: 'Syncopate', sans-serif; font-size: 24px; color: #fff; }
+        .deck-header h1 span { color: #a855f7; }
+
+        .progress-hud {
+            background: #11111a; border: 1px solid #222235; border-radius: 10px;
+            padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+        }
+        .hud-title { font-family: 'Syncopate', sans-serif; font-size: 12px; color: #fff; }
+        .hud-score { font-family: 'Syncopate', sans-serif; font-size: 12px; color: #fde047; }
+
+        .monitor-screen {
+            background: #07070a; border: 2px solid #222235; border-radius: 12px;
+            padding: 30px; text-align: center; margin: 15px 0; flex-grow: 1;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .prompt-type { font-family: 'Syncopate', sans-serif; font-size: 11px; color: #a855f7; letter-spacing: 2px; margin-bottom: 10px; }
+        .prompt-text { font-size: 32px; font-weight: 700; color: #fff; line-height: 1.4; }
+
+        .answers-matrix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .ans-node {
+            background: #12121a; border: 2px solid #222235; color: #e4e4e7;
+            padding: 16px; font-family: 'Syncopate', sans-serif; font-size: 15px;
+            border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .ans-node:hover { background: #191924; border-color: #a855f7; color: #fff; }
+
+        #alert-banner {
+            font-family: 'Syncopate', sans-serif; font-size: 14px; text-align: center;
+            padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none;
+        }
+        .good { background: rgba(168, 85, 247, 0.15); border: 1px solid #a855f7; color: #c084fc; }
+        .bad { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; }
+
+        /* WIN CELEBRATION MODAL */
+        #win-screen {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: #050508; z-index: 20; display: none;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        #win-screen h1 { font-family: 'Syncopate', sans-serif; font-size: 40px; color: #fde047; text-shadow: 0 0 30px rgba(253,224,71,0.4); margin-bottom: 10px; }
+        #win-screen p { font-size: 20px; color: #a1a1aa; margin-bottom: 30px; padding: 0 40px; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" style="position: relative;">
+        
+        <div id="setup-overlay">
+            <h2>ENTER ARTIST STAGE NAME</h2>
+            <input type="text" id="artist-name-input" class="setup-input" placeholder="e.g., MC MATRIX" maxlength="15">
+            <div style="color: #52526b; font-family:'Syncopate'; font-size:10px; margin-top:10px;">CHOOSE YOUR RECORD LABEL THEME:</div>
+            <div class="style-select">
+                <div class="style-opt selected" onclick="setStyle('cactus', this)">CACTUS JACK</div>
+                <div class="style-opt" onclick="setStyle('opium', this)">OPIUM</div>
+                <div class="style-opt" onclick="setStyle('ovo', this)">OVO</div>
+                <div class="style-opt" onclick="setStyle('gennow', this)">GEN NOW</div>
+            </div>
+            <button class="ans-node" style="border-color:#a855f7; padding: 12px 30px; margin-top:15px;" onclick="startGame()">START TRACK MIXING</button>
+        </div>
+
+        <div id="win-screen">
+            <h1>🏆 BILLBOARD #1 ALBUM! 🏆</h1>
+            <p id="win-announcement">MC NAME HAS OFFICIALLY MASTERED EVERY REQUIRED NC MATH 1 EOC FORMULA TWICE!</p>
+            <div style="font-size: 80px; margin-bottom: 25px;">💿🔥💎💎🎙️</div>
+            <button class="ans-node" onclick="location.reload()">RUN IT BACK (RESET ALL RECORDS)</button>
+        </div>
+
+        <div class="progress-panel">
+            <div class="panel-title">NC EOC COMPLETE TRACK LIST</div>
+            <div id="checklist-container">
+                </div>
+        </div>
+
+        <div class="main-deck">
+            <div class="deck-header">
+                <h1>NC MATH 1: <span>HITMAKER MASTERY RACE</span></h1>
+            </div>
+
+            <div class="progress-hud">
+                <div class="hud-title" id="hud-name-display">STUDIO MONITORS: STANDBY</div>
+                <div class="hud-score" id="total-progress-display">ALBUM MIX: 0 / 36 SEQUENCES DONE</div>
+            </div>
+
+            <div id="alert-banner">DIAGNOSTIC ENGINE: ONLINE</div>
+
+            <div class="monitor-screen">
+                <div class="prompt-type" id="category-hud">CORE OBJECTIVE TIER</div>
+                <div class="prompt-text" id="prompt-display">Pumping up master database algorithms...</div>
+            </div>
+
+            <div class="answers-matrix">
+                <button class="ans-node" id="btn-0" onclick="checkChoice(0)">Option A</button>
+                <button class="ans-node" id="btn-1" onclick="checkChoice(1)">Option B</button>
+                <button class="ans-node" id="btn-2" onclick="checkChoice(2)">Option C</button>
+                <button class="ans-node" id="btn-3" onclick="checkChoice(3)">Option D</button>
+            </div>
+            
+            <div style="text-align: center; color: #3f3f46; font-size:11px; font-family:'Syncopate';">
+                COMPREHENSIVE NC MATH 1 STANDARD ENGINE v5.0
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            // 1. Quadratics & Properties
+            { id: 0, cat: "QUADRATIC FUNCTIONS", q: "Quadratic Formula", a: "x = (-b ± √(b² - 4ac)) / 2a", alt: ["x = -b / 2a", "b² - 4ac", "y₁ ~ ax₁² + bx₁ + c"] },
+            { id: 1, cat: "QUADRATIC FUNCTIONS", q: "Axis of Symmetry Formula", a: "x = -b / 2a", alt: ["x = (-b ± √(b² - 4ac)) / 2a", "y = ax² + bx + c", "m = (y₂ - y₁) / (x₂ - x₁)"] },
+            { id: 2, cat: "QUADRATIC FUNCTIONS", q: "Standard Form of a Quadratic", a: "f(x) = ax² + bx + c", alt: ["f(x) = a(x - h)² + k", "Ax + By = C", "aₙ = a₁ + (n - 1)d"] },
+            
+            // 2. Linear & Exponential Functions
+            { id: 3, cat: "LINEAR FUNCTIONS", q: "Slope Formula (Rate of Change)", a: "m = (y₂ - y₁) / (x₂ - x₁)", alt: ["m = (x₂ - x₁) / (y₂ - y₁)", "y = mx + b", "d = √((x₂ - x₁)² + (y₂ - y₁)²)"] },
+            { id: 4, cat: "LINEAR FUNCTIONS", q: "Slope-Intercept Form", a: "y = mx + b", alt: ["y - y₁ = m(x - x₁)", "Ax + By = C", "y₁ ~ mx₁ + b"] },
+            { id: 5, cat: "LINEAR FUNCTIONS", q: "Point-Slope Form", a: "y - y₁ = m(x - x₁)", alt: ["y = mx + b", "Ax + By = C", "m = (y₂ - y₁) / (x₂ - x₁)"] },
+            { id: 6, cat: "LINEAR FUNCTIONS", q: "Standard Form of a Linear Eq.", a: "Ax + By = C", alt: ["y = mx + b", "y - y₁ = m(x - x₁)", "f(x) = ax² + bx + c"] },
+            { id: 7, cat: "EXPONENTIAL FUNCTIONS", q: "Exponential Growth Function", a: "y = C(1 + r)^t", alt: ["y = C(1 - r)^t", "f(x) = ab^x", "y₁ ~ ab^x₁"] },
+            { id: 8, cat: "EXPONENTIAL FUNCTIONS", q: "Exponential Decay Function", a: "y = C(1 - r)^t", alt: ["y = C(1 + r)^t", "f(x) = ab^x", "gₙ = g₁ · r^(n-1)"] },
+            
+            // 3. Sequences & Statistics (Clean Subscripts Installed)
+            { id: 9, cat: "SEQUENCES & STATS", q: "Arithmetic Sequence Explicit Form", a: "aₙ = a₁ + (n - 1)d", alt: ["aₙ = aₙ₋₁ + d", "aₙ = a₁ · r^(n-1)", "y = mx + b"] },
+            { id: 10, cat: "SEQUENCES & STATS", q: "Geometric Sequence Explicit Form", a: "aₙ = a₁ · r^(n-1)", alt: ["aₙ = aₙ₋₁ · r", "aₙ = a₁ + (n - 1)d", "y = C(1 + r)^t"] },
+            { id: 11, cat: "SEQUENCES & STATS", q: "Statistical Residual Output", a: "Residual = Actual - Predicted", alt: ["Residual = Predicted - Actual", "IQR = Q3 - Q1", "y = mx + b"] },
+            
+            // 4. Geometry Foundations
+            { id: 12, cat: "GEOMETRY FOUNDATIONS", q: "Pythagorean Theorem", a: "a² + b² = c²", alt: ["c² = a² - b²", "d = √((x₂ - x₁)² + (y₂ - y₁)²)", "b² - 4ac"] },
+            { id: 13, cat: "GEOMETRY FOUNDATIONS", q: "Distance Formula", a: "d = √((x₂ - x₁)² + (y₂ - y₁)²)", alt: ["d = ((x₂ - x₁)² + (y₂ - y₁)²)", "m = (y₂ - y₁) / (x₂ - x₁)", "((x₁ + x₂)/2, (y₁ + y₂)/2)"] },
+            { id: 14, cat: "GEOMETRY FOUNDATIONS", q: "Midpoint Formula", a: "((x₁ + x₂)/2, (y₁ + y₂)/2)", alt: ["((x₁ - x₂)/2, (y₁ - y₂)/2)", "d = √((x₂ - x₁)² + (y₂ - y₁)²)", "x = -b / 2a"] },
+
+            // 5. Desmos Regressions
+            { id: 15, cat: "DESMOS REGRESSION MODELS", q: "Linear Regression model", a: "y₁ ~ mx₁ + b", alt: ["y = mx + b", "y₁ ~ ax₁² + bx₁ + c", "y₁ ~ ab^x₁"] },
+            { id: 16, cat: "DESMOS REGRESSION MODELS", q: "Quadratic Regression model", a: "y₁ ~ ax₁² + bx₁ + c", alt: ["f(x) = ax² + bx + c", "y₁ ~ mx₁ + b", "y₁ ~ ab^x₁"] },
+            { id: 17, cat: "DESMOS REGRESSION MODELS", q: "Exponential Regression model", a: "y₁ ~ ab^x₁", alt: ["y = C(1 + r)^t", "y₁ ~ mx₁ + b", "y₁ ~ ax₁² + bx₁ + c"] }
+        ];
+
+        let masteryCounts = {};
+        database.forEach(item => masteryCounts[item.id] = 0);
+
+        let chosenStyle = 'cactus';
+        let pName = "UNNAMED ARTIST";
+        let activeItem = null;
+        let buttonMapping = [];
+
+        function setStyle(styleName, el) {
+            chosenStyle = styleName;
+            document.querySelectorAll('.style-opt').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('artist-name-input').value.trim();
+            if(!nameInput) {
+                alert("Please enter a Stage Name to drop your tracks!");
+                return;
+            }
+            pName = nameInput.toUpperCase();
+            
+            document.getElementById('hud-name-display').innerText = `ARTIST: ${pName} // REC LABEL: ${chosenStyle.toUpperCase()}`;
+            document.getElementById('setup-overlay').style.display = 'none';
+
+            buildChecklistUI();
+            loadQuestion();
+        }
+
+        function buildChecklistUI() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = "";
+
+            database.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "formula-row";
+                row.id = `row-${item.id}`;
+
+                const label = document.createElement('span');
+                label.className = "formula-name";
+                label.innerText = item.q;
+                label.title = `${item.cat}: ${item.q}`;
+
+                const boxes = document.createElement('div');
+                boxes.className = "check-boxes";
+
+                const b1 = document.createElement('div');
+                b1.className = "check-box";
+                b1.id = `box-${item.id}-1`;
+
+                const b2 = document.createElement('div');
+                b2.className = "check-box";
+                b2.id = `box-${item.id}-2`;
+
+                boxes.appendChild(b1);
+                boxes.appendChild(b2);
+                row.appendChild(label);
+                row.appendChild(boxes);
+                container.appendChild(row);
+            });
+        }
+
+        function updateChecklistUI() {
+            let grandTotal = 0;
+            database.forEach(item => {
+                const count = masteryCounts[item.id];
+                grandTotal += count;
+
+                if(count >= 1) document.getElementById(`box-${item.id}-1`).classList.add('done');
+                if(count >= 2) document.getElementById(`box-${item.id}-2`).classList.add('done');
+            });
+
+            document.getElementById('total-progress-display').innerText = `ALBUM MIX: ${grandTotal} / 36 TRACKS SECURED`;
+
+            if(grandTotal === 36) {
+                setTimeout(() => {
+                    document.getElementById('win-announcement').innerText = `${pName} JUST PLACED ON THE BILLBOARD HOT 100 BY COMPLETING EVERY REQUIRED NC EOC FORMULA TWICE!`;
+                    document.getElementById('win-screen').style.display = 'flex';
+                }, 800);
+            }
+        }
+
+        function loadQuestion() {
+            let openPool = database.filter(item => masteryCounts[item.id] < 2);
+            if(openPool.length === 0) return;
+
+            activeItem = openPool[Math.floor(Math.random() * openPool.length)];
+            
+            document.getElementById('category-hud').innerText = activeItem.cat;
+            document.getElementById('prompt-display').innerText = activeItem.q;
+
+            let answers = [activeItem.a, ...activeItem.alt];
+            answers.sort(() => Math.random() - 0.5);
+            buttonMapping = answers;
+
+            for(let i=0; i<4; i++) {
+                document.getElementById('btn-' + i).innerText = answers[i];
+            }
+        }
+
+        function checkChoice(index) {
+            const selectedText = buttonMapping[index];
+            const banner = document.getElementById('alert-banner');
+
+            if(selectedText === activeItem.a) {
+                masteryCounts[activeItem.id]++;
+                banner.innerText = "🔥 DOPE COMPOSITION! COMPONENT MASTERED.";
+                banner.className = "good";
+                banner.style.display = "block";
+            } else {
+                banner.innerText = "❌ FLOP MIX! WRONG FORMULA. TRY AGAIN.";
+                banner.className = "bad";
+                banner.style.display = "block";
+            }
+
+            updateChecklistUI();
+
+            document.querySelectorAll('.ans-node').forEach(b => b.disabled = true);
+            setTimeout(() => {
+                banner.style.display = "none";
+                document.querySelectorAll('.ans-node').forEach(b => b.disabled = false);
+                
+                let checkPool = database.filter(item => masteryCounts[item.id] < 2);
+                if(checkPool.length > 0) {
+                    loadQuestion();
+                }
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
